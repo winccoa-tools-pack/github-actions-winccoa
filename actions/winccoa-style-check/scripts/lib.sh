@@ -77,6 +77,11 @@ run_style_cli() {
     blacklist_args+=(--blacklist-file "${blacklist_file}")
   fi
 
+  if [ -n "${CHANGED_FILES_PATH:-}" ]; then
+    blacklist_args+=(--changed-files-dir "${CHANGED_FILES_PATH}")
+    blacklist_args+=(--report-root "${workspace}")
+  fi
+
   case "${SHOW_DIFF:-true}" in
     true) ;;
     false) blacklist_args+=(--no-diff) ;;

@@ -45,6 +45,15 @@ fi
 mkdir -p "$(dirname "${LOG_ABS}")"
 touch "${LOG_ABS}"
 
+CHANGED_FILES_REL="${CHANGED_FILES_PATH:-.artifacts/ctl-style-changed-files}"
+case "${CHANGED_FILES_REL}" in
+  ''|/*|..|../*|*/../*|*/..) echo "::error::changed-files-path must stay inside the checkout"; exit 2 ;;
+esac
+CHANGED_FILES_ABS="${GITHUB_WORKSPACE}/${CHANGED_FILES_REL#./}"
+rm -rf -- "${CHANGED_FILES_ABS}"
+mkdir -p "${CHANGED_FILES_ABS}"
+export CHANGED_FILES_PATH="${CHANGED_FILES_ABS}"
+
 if [ -n "${REPORT_FORMAT:-}" ] || [ -n "${REPORT_PATH:-}" ]; then
   case "${REPORT_FORMAT:-}" in
     sarif|gitlab) ;;
@@ -107,6 +116,7 @@ if [ -n "${DOCKER_IMAGE:-}" ]; then
     -e SHOW_DIFF="${SHOW_DIFF:-true}" \
     -e REPORT_FORMAT="${REPORT_FORMAT:-}" \
     -e REPORT_PATH="${REPORT_PATH:-}" \
+    -e CHANGED_FILES_PATH="/workspace/${CHANGED_FILES_REL#./}" \
     -e PROJECT_PATH_IN_CONTAINER="${CONTAINER_PROJ_PATH}" \
     -e SOURCE_PATH_IN_CONTAINER="${CONTAINER_SOURCE_PATH}" \
     "${DOCKER_IMAGE}" \
@@ -142,6 +152,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   {
     echo "exit-code=${EXIT_CODE}"
     echo "log-path=${LOG_ABS}"
+    echo "changed-files-path=${CHANGED_FILES_ABS}"
     REPORT_ABS=""
     if [ -n "${REPORT_PATH:-}" ] && [ -f "${GITHUB_WORKSPACE}/${REPORT_PATH#./}" ]; then
       REPORT_ABS="${GITHUB_WORKSPACE}/${REPORT_PATH#./}"

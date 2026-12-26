@@ -38,6 +38,9 @@ Uses the **worker + StyleCheck** model:
 | `timeout-ms` | No | `120000` | WCCOActrl timeout in milliseconds |
 | `package-version` | No | `0.2.1` | npm version/dist-tag for ctrl-code-style |
 | `log-path` | No | `.artifacts/style-check.log` | Captured log path |
+| `changed-files-path` | No | `.artifacts/ctl-style-changed-files` | Original, formatted and patch copies of changed CTL files |
+| `artifact-name` | No | `ctl-style-changed-files` | GitHub artifact name for changed CTL files |
+| `upload-changed-files` | No | `true` | Upload the changed-file directory after the style check |
 | `node-version` | No | `22` | Node major when bootstrapping Node |
 
 ## Outputs
@@ -47,6 +50,7 @@ Uses the **worker + StyleCheck** model:
 | `exit-code` | Style CLI exit code |
 | `log-path` | Absolute path to the captured style log |
 | `report-path` | Absolute host path to generated report; empty if none was produced |
+| `changed-files-path` | Absolute host path to the original, formatted and patch copies |
 
 ## Blacklist and formatter diffs
 
@@ -135,6 +139,18 @@ Publish after failed checks using `always()` but keep the final failure gate.
 Clean checks produce valid empty reports. Do not replace missing reports with
 empty files: that hides execution failures. Keep the captured style log/diff as
 an artifact. `show-diff: 'false'` suppresses console patches, not reports.
+
+## Changed-file artifacts
+
+When CTL formatting differs, the action exports `changed-files.json` plus:
+
+- `original/<repo-relative-path>`: source before formatting
+- `formatted/<repo-relative-path>`: formatter result
+- `diffs/<repo-relative-path>.patch`: unified patch
+
+The directory is uploaded as `ctl-style-changed-files` by default. Configure
+`changed-files-path`, `artifact-name`, or `upload-changed-files: 'false'` when
+needed.
 
 Reports describe original-source formatting regions with checkout-relative
 paths, fingerprints and rule `winccoa.astyle.Formatting`. Blacklisted files are

@@ -107,6 +107,23 @@ inputs:
     required: false
     default: ".artifacts/style-check.log"
 
+  changed-files-path:
+    description: >-
+      Repository-relative output directory for original, formatted and patch copies
+      of changed CTL files.
+    required: false
+    default: ".artifacts/ctl-style-changed-files"
+
+  artifact-name:
+    description: "GitHub Actions artifact name for changed CTL files"
+    required: false
+    default: "ctl-style-changed-files"
+
+  upload-changed-files:
+    description: "Upload changed CTL file copies after the style check"
+    required: false
+    default: "true"
+
   node-version:
     description: "Node.js major version installed when the environment has no Node"
     required: false
@@ -122,6 +139,9 @@ outputs:
   log-path:
     description: "Path to the captured style-check log file"
     value: ${{ steps.run.outputs.log-path }}
+  changed-files-path:
+    description: "Absolute host path to the changed CTL files directory"
+    value: ${{ steps.run.outputs.changed-files-path }}
 
 runs:
   using: "composite"
@@ -148,4 +168,15 @@ runs:
         NODE_VERSION: ${{ inputs.node-version }}
         LANGUAGES: ${{ inputs.languages }}
         LOG_PATH: ${{ inputs.log-path }}
+        CHANGED_FILES_PATH: ${{ inputs.changed-files-path }}
+        UPLOAD_CHANGED_FILES: ${{ inputs.upload-changed-files }}
+        ARTIFACT_NAME: ${{ inputs.artifact-name }}
       run: bash "${{ github.action_path }}/scripts/run.sh"
+
+    - name: Upload changed CTL files
+      if: ${{ always() && inputs.upload-changed-files == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        if-no-files-found: ignore
+        path: ${{ inputs.changed-files-path }}

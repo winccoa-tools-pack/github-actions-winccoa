@@ -36,6 +36,7 @@ export CAPTURE="${temporary}/args"
   BLACKLIST_FILE=config/blacklist.txt
   SHOW_DIFF=false REGISTER_PROJECT=false
   REPORT_FORMAT=sarif REPORT_PATH='reports/style report.sarif'
+  CHANGED_FILES_PATH="${workspace}/.artifacts/changed-files"
   run_style_cli "${workspace}/src" "${workspace}/src/scripts"
 )
 assert_arg --blacklist
@@ -51,6 +52,8 @@ assert_arg --report-file
 assert_arg "${workspace}/reports/style report.sarif"
 assert_arg --report-root
 assert_arg "${workspace}"
+assert_arg --changed-files-dir
+assert_arg "${workspace}/.artifacts/changed-files"
 if grep -F '# comment' "${CAPTURE}"; then exit 1; fi
 
 (
