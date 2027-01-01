@@ -1,0 +1,66 @@
+name: "WinCC OA OALint"
+description: "Run headless OALint checks in a WinCC OA or standard Linux environment"
+author: "winccoa-tools-pack"
+
+inputs:
+  project-path:
+    description: "Project or subproject path relative to the repository root"
+    required: false
+    default: "."
+  check:
+    description: "OALint check ID"
+    required: false
+    default: "winccoa.directories"
+  package-version:
+    description: "OALint npm package version or dist-tag"
+    required: false
+    default: "0.1.1"
+  format:
+    description: "Report format: json or sarif"
+    required: false
+    default: "json"
+  output-path:
+    description: "Report path relative to the repository root"
+    required: false
+    default: ".artifacts/oalint/report.json"
+  fail-on-error:
+    description: "Fail when OALint returns an execution or configuration error"
+    required: false
+    default: "true"
+  node-version:
+    description: "Node.js major version"
+    required: false
+    default: "26"
+  docker-image:
+    description: "Optional WinCC OA Docker image; reserved for image contract smoke"
+    required: false
+    default: ""
+
+outputs:
+  status:
+    description: "OALint normalized status"
+    value: ${{ steps.run.outputs.status }}
+  finding-count:
+    description: "Number of normalized findings"
+    value: ${{ steps.run.outputs.finding-count }}
+  report-path:
+    description: "Absolute path to the OALint report"
+    value: ${{ steps.run.outputs.report-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run OALint
+      id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        PROJECT_PATH: ${{ inputs.project-path }}
+        CHECK: ${{ inputs.check }}
+        PACKAGE_VERSION: ${{ inputs.package-version }}
+        FORMAT: ${{ inputs.format }}
+        OUTPUT_PATH: ${{ inputs.output-path }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        NODE_VERSION: ${{ inputs.node-version }}
+        DOCKER_IMAGE: ${{ inputs.docker-image }}
+      run: bash "${{ github.action_path }}/scripts/run.sh"
